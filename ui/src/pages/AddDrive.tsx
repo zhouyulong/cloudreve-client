@@ -109,6 +109,7 @@ export default function AddDrive({ mode = "add" }: AddDriveProps) {
   const [localPath, setLocalPath] = useState("");
   const [folderNotEmpty, setFolderNotEmpty] = useState(false);
   const [driveMode, setDriveMode] = useState<DriveModeChoice>("full_mirror");
+  const requiresEmptyFolder = driveMode === "on_demand" && folderNotEmpty;
   // Mirror drives only: send local deletes and renames to the server. On
   // by default for a new drive; changeable later in Settings › Drives.
   const [propagateDeletes, setPropagateDeletes] = useState(true);
@@ -680,7 +681,7 @@ export default function AddDrive({ mode = "add" }: AddDriveProps) {
                         },
                       }}
                     />
-                    {folderNotEmpty && (
+                    {requiresEmptyFolder && (
                       <Alert severity="error" sx={{ mt: -1 }}>
                         {t("addDrive.folderNotEmpty")}
                       </Alert>
@@ -699,7 +700,7 @@ export default function AddDrive({ mode = "add" }: AddDriveProps) {
                   variant="contained"
                   size="large"
                   fullWidth
-                  disabled={folderNotEmpty}
+                  disabled={requiresEmptyFolder}
                 >
                   {isReauthorize ? t("addDrive.reauthorizeConfirm") : t("addDrive.finish")}
                 </Button>
