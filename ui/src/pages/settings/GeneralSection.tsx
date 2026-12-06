@@ -209,7 +209,7 @@ interface GeneralSettings {
   fast_popup_launch: boolean;
   log_to_file: boolean;
   log_level: string;
-  log_max_files: number;
+  log_retention_days: number;
   log_dir: string;
   language: string | null;
   heartbeat_interval: number;
@@ -226,11 +226,11 @@ const LOG_LEVELS = [
   { value: "error", label: "Error" },
 ];
 
-const MAX_FILES_OPTIONS = [
+const RETENTION_DAYS_OPTIONS = [
   { value: "3", label: "3" },
-  { value: "5", label: "5" },
   { value: "7", label: "7" },
-  { value: "10", label: "10" },
+  { value: "14", label: "14" },
+  { value: "30", label: "30" },
 ];
 
 export default function GeneralSection() {
@@ -241,7 +241,7 @@ export default function GeneralSection() {
   const [fastPopupLaunch, setFastPopupLaunch] = useState(true);
   const [logToFile, setLogToFile] = useState(true);
   const [logLevel, setLogLevel] = useState("info");
-  const [logMaxFiles, setLogMaxFiles] = useState(5);
+  const [logRetentionDays, setLogRetentionDays] = useState(7);
   const [logDir, setLogDir] = useState("");
   const [language, setLanguage] = useState<string | null>(null);
   const [heartbeatInterval, setHeartbeatInterval] = useState(15);
@@ -263,7 +263,7 @@ export default function GeneralSection() {
         setFastPopupLaunch(settings.fast_popup_launch);
         setLogToFile(settings.log_to_file);
         setLogLevel(settings.log_level);
-        setLogMaxFiles(settings.log_max_files);
+        setLogRetentionDays(settings.log_retention_days);
         setLogDir(settings.log_dir);
         setLanguage(settings.language);
         setHeartbeatInterval(settings.heartbeat_interval);
@@ -348,15 +348,15 @@ export default function GeneralSection() {
     }
   };
 
-  const handleLogMaxFilesChange = async (value: string) => {
+  const handleLogRetentionDaysChange = async (value: string) => {
     const numValue = parseInt(value, 10);
-    const previousValue = logMaxFiles;
-    setLogMaxFiles(numValue);
+    const previousValue = logRetentionDays;
+    setLogRetentionDays(numValue);
     try {
-      await invoke("set_log_max_files", { maxFiles: numValue });
+      await invoke("set_log_retention_days", { days: numValue });
     } catch (error) {
-      console.error("Failed to change max log files:", error);
-      setLogMaxFiles(previousValue);
+      console.error("Failed to change log retention days:", error);
+      setLogRetentionDays(previousValue);
     }
   };
 
@@ -563,11 +563,11 @@ export default function GeneralSection() {
           isLast={false}
         />
         <SettingSelectItem
-          title={t("settings.logMaxFiles")}
-          description={t("settings.logMaxFilesDescription")}
-          value={logMaxFiles.toString()}
-          options={MAX_FILES_OPTIONS}
-          onChange={handleLogMaxFilesChange}
+          title={t("settings.logRetentionDays")}
+          description={t("settings.logRetentionDaysDescription")}
+          value={logRetentionDays.toString()}
+          options={RETENTION_DAYS_OPTIONS}
+          onChange={handleLogRetentionDaysChange}
           disabled={loading}
           isLast={true}
         />

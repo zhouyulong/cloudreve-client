@@ -60,8 +60,8 @@ pub struct AppConfig {
     pub log_to_file: bool,
     /// Log level (trace, debug, info, warn, error)
     pub log_level: LogLevel,
-    /// Maximum number of log files to keep
-    pub log_max_files: usize,
+    /// Number of days to retain log files
+    pub log_retention_days: usize,
     /// Language/locale setting (e.g., "en-US", "zh-CN"). None means use system default.
     pub language: Option<String>,
     /// Heartbeat interval in seconds for checking server connectivity (10-120)
@@ -87,7 +87,7 @@ impl Default for AppConfig {
             fast_popup_launch: true,
             log_to_file: true,
             log_level: LogLevel::Info,
-            log_max_files: 5,
+            log_retention_days: 7,
             language: None,
             heartbeat_interval_secs: 15,
             check_updates_on_startup: true,
@@ -334,18 +334,19 @@ impl ConfigManager {
         })
     }
 
-    /// Get the max log files
-    pub fn log_max_files(&self) -> usize {
+    /// Get log retention in days
+    pub fn log_retention_days(&self) -> usize {
         self.config
             .read()
-            .map(|c| c.log_max_files)
-            .unwrap_or(5)
+            .map(|c| c.log_retention_days)
+            .unwrap_or(7)
     }
 
-    /// Set the max log files
-    pub fn set_log_max_files(&self, max_files: usize) -> Result<()> {
+    /// Set log retention in days
+    pub fn set_log_retention_days(&self, days: usize) -> Result<()> {
+        anyhow::ensure!(days > 0, "Log retention must be at least one day");
         self.update(|config| {
-            config.log_max_files = max_files;
+            config.log_retention_days = days;
         })
     }
 
@@ -468,6 +469,13 @@ mod tests {
         let migrated = load(r#"{"auto_start": false, "log_level": "debug", "log_max_files": 5}"#);
         assert_eq!(migrated.log_level, LogLevel::Info);
         assert!(!migrated.auto_start, "the rest of the file is untouched");
+    }
+
+    #[test]
+    fn old_file_counts_are_not_interpreted_as_retention_days() {
+        assert_eq!(load(r#"{"log_max_files": 3}"#).log_retention_days, 7);
+        assert_eq!(load(r#"{"log_retention_days": 14}"#).log_retention_days, 14);
+        assert_eq!(AppConfig::default().log_retention_days, 7);
     }
 
     /// After that one migration, debug is a choice the user made in

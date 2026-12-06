@@ -101,7 +101,7 @@ in
           "error"
         ]) "info" "Log verbosity.";
 
-        log_max_files = managed types.ints.positive "5" "Number of rotated log files kept.";
+        log_retention_days = managed types.ints.positive "7" "Number of days to retain log files.";
       };
     };
   };
