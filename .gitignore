@@ -2,3 +2,5 @@
 .direnv
 result
 result-*
+.DS_Store
+/ui/pnpm-lock.yaml
